@@ -158,3 +158,27 @@ INFO: Press Enter to start the ELF file from gcc...
 
 此时再次按下回车，即可启动由 GCC 编译生成的程序进行执行效果对比。如果不需要，则直接 Ctrl+C 退出即可。
 
+
+### PR2 实现说明
+
+PR2 的语义分析、IR 生成与解释器分别位于 `src/semantic.h/.cpp`、`src/codegen.h/.cpp`、`src/interpreter.cpp`。
+
+编译（词法、语法、语义检查，有错时返回非零退出码）：
+
+```bash
+$ ./compiler <source.cact>
+```
+
+生成 IR 文本（不指定 `-o` 时写到标准输出）：
+
+```bash
+$ ./compiler <source.cact> -emit-IR -o temp/demo.ll
+```
+
+解释执行 IR：
+
+```bash
+$ ./interpreter temp/demo.ll
+```
+
+IR 是自定义的栈式三地址码文本格式：`.global 类型:名字[维度]` 声明全局量，`.func 名字 返回类型 参数个数 参数...` 定义函数，指令包括 `DECL`、`ADDR`、`INDEX`、`LOAD`、`STORE`、`PUSH`、`OP`、`JMP`、`JZ`、`CALL`、`RET`、`ENTER`/`LEAVE`、`LABEL`。解释器按 stdout 输出程序打印的内容，并返回 main 的返回值（截断为无符号字符作为退出码）。

@@ -8,17 +8,19 @@ constDef  : ID ('[' INTEGER ']')* '=' constInitVal ;
 varDecl   : bType varDef (',' varDef)* ';' ;
 varDef    : ID ('[' INTEGER ']')* ('=' constInitVal)? ;
 
-bType : 'int' | 'float' | 'char' ;
+bType : 'int' | 'float' | 'double' | 'bool' | 'char' ;
 
-constInitVal : INTEGER
-             | FLOAT_LITERAL
+constInitVal : ('+' | '-')? INTEGER
+             | ('+' | '-')? FLOAT_LITERAL
              | CHAR_LITERAL
+             | 'true'
+             | 'false'
              | '{' (constInitVal (',' constInitVal)*)? '}'
              ;
 
 funcDef    : funcType ID '(' (funcFParam (',' funcFParam)*)? ')' block ;
-funcType   : 'void' | 'int' | 'float' | 'char' ;
-funcFParam : bType ID ('[' ']' ('[' INTEGER ']')*)? ;
+funcType   : 'void' | bType ;
+funcFParam : bType ID ('[' INTEGER? ']' ('[' INTEGER ']')*)? ;
 
 block     : '{' blockItem* '}' ;
 blockItem : decl | stmt ;
@@ -45,7 +47,7 @@ addExp   : mulExp (('+' | '-') mulExp)* ;
 mulExp   : unaryExp (('*' | '/' | '%') unaryExp)* ;
 unaryExp : ('+' | '-' | '!') unaryExp | primaryExp ;
 
-primaryExp : '(' exp ')' | funcCall | lVal | INTEGER | FLOAT_LITERAL | CHAR_LITERAL ;
+primaryExp : '(' exp ')' | funcCall | lVal | INTEGER | FLOAT_LITERAL | CHAR_LITERAL | 'true' | 'false' ;
 funcCall   : ID '(' (exp (',' exp)*)? ')' ;
 lVal       : ID ('[' exp ']')* ;
 

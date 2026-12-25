@@ -8,17 +8,17 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 
 include_directories(deps/antlr4-runtime/)
 include_directories(grammar)
-# include_directories(src)
 include_directories(include)
 
 
 FILE(GLOB_RECURSE SOURCE_FILES "src/*.cpp" "grammar/*.cpp")
+list(REMOVE_ITEM SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/interpreter.cpp)
 
 FILE(GLOB_RECURSE ANTLR_LIB_FILES "deps/antlr4-runtime/*.cpp")
 
-# add_definitions(-w -g)
-add_definitions(-g -Wall) # Do not ignore warnings!
+add_definitions(-g -Wall)
 add_library(antlr STATIC ${ANTLR_LIB_FILES})
 add_executable(compiler ${SOURCE_FILES})
 find_package(Threads REQUIRED)
 target_link_libraries(compiler antlr Threads::Threads)
+add_executable(interpreter src/interpreter.cpp)
