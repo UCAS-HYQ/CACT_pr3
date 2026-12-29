@@ -182,3 +182,21 @@ $ ./interpreter temp/demo.ll
 ```
 
 IR 是自定义的栈式三地址码文本格式：`.global 类型:名字[维度]` 声明全局量，`.func 名字 返回类型 参数个数 参数...` 定义函数，指令包括 `DECL`、`ADDR`、`INDEX`、`LOAD`、`STORE`、`PUSH`、`OP`、`JMP`、`JZ`、`CALL`、`RET`、`ENTER`/`LEAVE`、`LABEL`。解释器按 stdout 输出程序打印的内容，并返回 main 的返回值（截断为无符号字符作为退出码）。
+
+### PR3 实现说明
+
+PR3 在 PR2 的自定义栈式 IR 之上实现了 RV64 后端（`src/rvgen.h/.cpp`）：`-O0` 为每个函数生成栈帧、局部变量全部驻留栈上的保守代码生成；`-O1` 在 IR 层做常量折叠/合并、代数化简与冗余转移消除（跳转串接、删除紧邻跳转、删除不可达代码与未引用标签）等优化后再降级到 RV64。
+
+用法：
+
+```bash
+# 默认输出当前目录下同名 .s（等价于 -O0）
+$ ./compiler ../test/demo.cact
+
+# 指定优化等级和输出文件
+$ ./compiler -O1 ../test/demo.cact -o /tmp/demo.s
+# 或 -S 显式指定生成汇编
+$ ./compiler ../test/demo.cact -S -o /tmp/demo.s -O0
+```
+
+生成的汇编使用 RV64IMFD 指令，支持整数/浮点（单精度 `f` 系列、双精度 `d` 系列）与数组，通过 `riscv64-unknown-elf-gcc <file>.s -L./build -lcactio -o exe` 链接课程提供的 CACTIO 库，再用 Spike 运行测试。不带 `-emit-IR` 时编译器默认做代码生成；`-emit-IR`、`-O0/-O1/-O2` 选项行为与 PR2 保持兼容。
